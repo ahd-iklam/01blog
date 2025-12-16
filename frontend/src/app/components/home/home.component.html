@@ -1,0 +1,63 @@
+<div class="home-container">
+  <div class="home-card">
+    <div class="home-header">
+      <h1>Welcome to your blog</h1>
+      <p class="muted">
+        Create your posts and see them below. You can also view your full profile on the dashboard.
+      </p>
+      <button class="btn secondary" type="button" (click)="goToDashboard()">
+        Go to dashboard
+      </button>
+    </div>
+
+    <div class="post-form">
+      <div *ngIf="!showPostForm; else postFormTemplate">
+        <h3>Create a post</h3>
+        <p class="muted">Click below to write a new post.</p>
+        <button class="btn primary" (click)="openPostForm()">Create post</button>
+        <div *ngIf="formSuccess" class="alert success">{{ formSuccess }}</div>
+      </div>
+
+      <ng-template #postFormTemplate>
+        <h3>New post</h3>
+        <div *ngIf="formError" class="alert error">{{ formError }}</div>
+
+        <label>Title</label>
+        <input type="text" [(ngModel)]="postForm.title" placeholder="Post title" />
+
+        <label>Description</label>
+        <textarea [(ngModel)]="postForm.description" placeholder="Write something..." rows="4"></textarea>
+
+        <div class="post-form-actions">
+          <button class="btn primary" (click)="createPost()" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Saving...' : 'Publish' }}
+          </button>
+          <button class="btn secondary" type="button" (click)="cancelPostForm()" [disabled]="isSubmitting">
+            Cancel
+          </button>
+        </div>
+      </ng-template>
+    </div>
+
+    <div class="posts-section">
+      <div class="section-header">
+        <h3>Latest posts</h3>
+        <span class="muted" *ngIf="isLoadingPosts">Loading...</span>
+      </div>
+
+      <div *ngIf="!posts.length && !isLoadingPosts" class="empty-state">
+        No posts yet. Create your first one!
+      </div>
+
+      <div *ngFor="let post of posts" class="post-card">
+        <div class="post-meta">
+          <strong>{{ post.title }}</strong>
+          <span class="muted">by {{ post.creatorUsername }} ({{ post.creatorEmail }})</span>
+          <span class="muted">{{ post.createdAt | date:'short' }}</span>
+        </div>
+        <p class="post-body">{{ post.description }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
