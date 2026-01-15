@@ -1,0 +1,86 @@
+<div class="profile-container">
+  <div class="profile-card">
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="loading-state">
+      <div class="spinner"></div>
+      <p class="muted">Loading profile...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !isLoading" class="error-state">
+      <div class="error-icon">⚠️</div>
+      <h2>Profile Not Found</h2>
+      <p class="muted">{{ error }}</p>
+      <button class="btn secondary" (click)="goBackHome()">
+        Go Back Home
+      </button>
+    </div>
+
+    <!-- Profile Content -->
+    <div *ngIf="user && !isLoading && !error" class="profile-content">
+      <!-- Profile Header with Avatar -->
+      <div class="profile-header">
+        <!-- Avatar Circle with First Letter -->
+        <div 
+          class="avatar-circle" 
+          [style.background-color]="getAvatarColor()"
+        >
+          {{ getAvatarInitial() }}
+        </div>
+        
+        <!-- User Information -->
+        <div class="user-info">
+          <h1 class="username">{{ user.username }}</h1>
+          <p class="email">{{ user.email }}</p>
+        </div>
+      </div>
+
+      <!-- Profile Details Section -->
+      <div class="profile-details">
+        <div class="detail-item">
+          <span class="detail-label">Username:</span>
+          <span class="detail-value">{{ user.username }}</span>
+        </div>
+        
+        <div class="detail-item">
+          <span class="detail-label">Email:</span>
+          <span class="detail-value">{{ user.email }}</span>
+        </div>
+        
+        <div class="detail-item" *ngIf="user.role">
+          <span class="detail-label">Role:</span>
+          <span class="detail-value">{{ user.role }}</span>
+        </div>
+      </div>
+
+      <!-- Posts Section -->
+      <div class="posts-section">
+        <div class="section-header">
+          <h3>Posts</h3>
+          <span class="muted" *ngIf="isLoadingPosts">Loading...</span>
+        </div>
+
+        <div *ngIf="!posts.length && !isLoadingPosts" class="empty-state">
+          No posts yet.
+        </div>
+
+        <div class="posts-list">
+          <div *ngFor="let post of posts" class="post-item">
+            <div class="post-item-header">
+              <h4 class="post-item-title">{{ post.title }}</h4>
+              <span class="post-item-date">{{ post.createdAt | date:'short' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Back Button -->
+      <div class="profile-actions">
+        <button class="btn secondary" (click)="goBackHome()">
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

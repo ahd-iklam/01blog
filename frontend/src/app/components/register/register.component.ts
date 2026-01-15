@@ -67,7 +67,44 @@ export class RegisterComponent {
       },
       error: (error) => {
         this.isLoading = false;
-        this.errorMessage = error.error?.message || error.error || 'Registration failed. Please try again.';
+        // Handle different error types
+        if (error.error) {
+          // If error.error is a string, use it directly
+          if (typeof error.error === 'string') {
+            this.errorMessage = error.error;
+          }
+          // If error.error is an object with a message property
+          else if (error.error.message && typeof error.error.message === 'string') {
+            this.errorMessage = error.error.message;
+          }
+          // If error.error is a ProgressEvent or other non-serializable object
+          else if (error.error instanceof ProgressEvent || error.status === 0) {
+            this.errorMessage = 'Unable to connect to server. Please check if the backend is running.';
+          }
+          // Try to stringify if it's an object
+          else if (typeof error.error === 'object') {
+            this.errorMessage = 'Registration failed. Please try again.';
+          }
+          else {
+            this.errorMessage = 'Registration failed. Please try again.';
+          }
+        }
+        // Handle HTTP error status codes
+        else if (error.status) {
+          if (error.status === 409) {
+            this.errorMessage = 'Email already registered. Please use a different email.';
+          } else if (error.status === 0) {
+            this.errorMessage = 'Unable to connect to server. Please check if the backend is running.';
+          } else if (error.status >= 500) {
+            this.errorMessage = 'Server error. Please try again later.';
+          } else {
+            this.errorMessage = error.statusText || 'Registration failed. Please try again.';
+          }
+        }
+        // Fallback for unknown errors
+        else {
+          this.errorMessage = 'Registration failed. Please try again.';
+        }
       }
     });
   }

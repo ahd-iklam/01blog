@@ -1,63 +1,150 @@
 <div class="home-container">
   <div class="home-card">
-    <div class="home-header">
-      <h1>Welcome to your blog</h1>
-      <p class="muted">
-        Create your posts and see them below. You can also view your full profile on the dashboard.
-      </p>
-      <button class="btn secondary" type="button" (click)="goToDashboard()">
-        Go to dashboard
-      </button>
-    </div>
-
-    <div class="post-form">
+    <!-- Create Post Section -->
+    <div class="create-post-section">
       <div *ngIf="!showPostForm; else postFormTemplate">
-        <h3>Create a post</h3>
-        <p class="muted">Click below to write a new post.</p>
-        <button class="btn primary" (click)="openPostForm()">Create post</button>
+        <button class="btn create-post-btn" (click)="openPostForm()">
+          <span class="btn-icon">✏️</span>
+          Create New Post
+        </button>
         <div *ngIf="formSuccess" class="alert success">{{ formSuccess }}</div>
       </div>
 
       <ng-template #postFormTemplate>
-        <h3>New post</h3>
-        <div *ngIf="formError" class="alert error">{{ formError }}</div>
+        <div class="post-form">
+          <h3>Create New Post</h3>
+          <div *ngIf="formError" class="alert error">{{ formError }}</div>
 
-        <label>Title</label>
-        <input type="text" [(ngModel)]="postForm.title" placeholder="Post title" />
+          <div class="form-group">
+            <label>Title</label>
+            <input type="text" [(ngModel)]="postForm.title" placeholder="Post title" />
+          </div>
 
-        <label>Description</label>
-        <textarea [(ngModel)]="postForm.description" placeholder="Write something..." rows="4"></textarea>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea [(ngModel)]="postForm.description" placeholder="Write something..." rows="4"></textarea>
+          </div>
 
-        <div class="post-form-actions">
-          <button class="btn primary" (click)="createPost()" [disabled]="isSubmitting">
-            {{ isSubmitting ? 'Saving...' : 'Publish' }}
-          </button>
-          <button class="btn secondary" type="button" (click)="cancelPostForm()" [disabled]="isSubmitting">
-            Cancel
-          </button>
+          <div class="post-form-actions">
+            <button class="btn primary" (click)="createPost()" [disabled]="isSubmitting">
+              {{ isSubmitting ? 'Publishing...' : 'Publish' }}
+            </button>
+            <button class="btn secondary" type="button" (click)="cancelPostForm()" [disabled]="isSubmitting">
+              Cancel
+            </button>
+          </div>
         </div>
       </ng-template>
     </div>
 
     <div class="posts-section">
       <div class="section-header">
-        <h3>Latest posts</h3>
+        <h2>Latest Posts</h2>
         <span class="muted" *ngIf="isLoadingPosts">Loading...</span>
       </div>
 
       <div *ngIf="!posts.length && !isLoadingPosts" class="empty-state">
-        No posts yet. Create your first one!
+        No posts yet. Be the first to create one!
       </div>
 
-      <div *ngFor="let post of posts" class="post-card">
-        <div class="post-meta">
-          <strong>{{ post.title }}</strong>
-          <span class="muted">by {{ post.creatorUsername }} ({{ post.creatorEmail }})</span>
-          <span class="muted">{{ post.createdAt | date:'short' }}</span>
+      <div class="posts-grid">
+        <div *ngFor="let post of posts" class="post-card" (click)="openPostModal(post)">
+          <div class="post-header">
+            <h3 class="post-title">{{ post.title }}</h3>
+          </div>
+          <div class="post-meta">
+            <span class="muted">
+              by 
+              <a [routerLink]="['/profile', post.creatorUsername]" class="username-link" (click)="$event.stopPropagation()">
+                {{ post.creatorUsername }}
+              </a>
+            </span>
+            <span class="muted">{{ post.createdAt | date:'short' }}</span>
+          </div>
+          <div class="post-stats">
+            <span class="stat-item">👍 {{ post.likeCount || 0 }}</span>
+            <span class="stat-item">👎 {{ post.dislikeCount || 0 }}</span>
+          </div>
         </div>
-        <p class="post-body">{{ post.description }}</p>
       </div>
     </div>
   </div>
 </div>
 
+<!-- Post Detail Modal -->
+<div class="modal-overlay" *ngIf="selectedPost" (click)="closePostModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ selectedPost.title }}</h2>
+      <button class="modal-close" (click)="closePostModal()">&times;</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="modal-meta">
+        <span class="muted">
+          by 
+          <a [routerLink]="['/profile', selectedPost.creatorUsername]" class="username-link">
+            {{ selectedPost.creatorUsername }}
+          </a>
+        </span>
+        <span class="muted">{{ selectedPost.createdAt | date:'short' }}</span>
+      </div>
+      
+      <div class="modal-description">
+        <p>{{ selectedPost.description }}</p>
+      </div>
+
+      <!-- Like/Dislike buttons -->
+      <div class="modal-actions">
+        <button 
+          class="action-btn like-btn" 
+          [class.active]="selectedPost.userReaction === 'like'"
+          (click)="likePost(selectedPost)">
+          👍 Like ({{ selectedPost.likeCount || 0 }})
+        </button>
+        <button 
+          class="action-btn dislike-btn" 
+          [class.active]="selectedPost.userReaction === 'dislike'"
+          (click)="dislikePost(selectedPost)">
+          👎 Dislike ({{ selectedPost.dislikeCount || 0 }})
+        </button>
+      </div>
+
+      <!-- Comments section -->
+      <div class="comments-section">
+        <h4>Comments</h4>
+        <div class="comment-form">
+          <textarea 
+            [(ngModel)]="commentForms[selectedPost.id!]" 
+            placeholder="Write a comment..."
+            rows="3"
+            class="comment-input"></textarea>
+          <button 
+            class="btn primary" 
+            (click)="submitComment(selectedPost.id!)"
+            [disabled]="isSubmittingComment[selectedPost.id!] || !commentForms[selectedPost.id!]?.trim()">
+            {{ isSubmittingComment[selectedPost.id!] ? 'Posting...' : 'Post Comment' }}
+          </button>
+        </div>
+
+        <div *ngIf="isLoadingComments[selectedPost.id!]" class="muted">Loading comments...</div>
+        
+        <div *ngIf="!isLoadingComments[selectedPost.id!] && comments[selectedPost.id!]?.length === 0" class="empty-comments">
+          No comments yet. Be the first to comment!
+        </div>
+
+        <div *ngFor="let comment of comments[selectedPost.id!]" class="comment-card">
+          <div class="comment-meta">
+            <strong>
+              <a [routerLink]="['/profile', comment.username]" class="username-link">
+                {{ comment.username }}
+              </a>
+            </strong>
+            <span class="muted">{{ comment.createdAt | date:'short' }}</span>
+          </div>
+          <p class="comment-content">{{ comment.content }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

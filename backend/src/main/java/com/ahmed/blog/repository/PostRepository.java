@@ -9,5 +9,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findAllByOrderByCreatedAtDesc();
 
     List<Post> findAllByCreatorEmailOrderByCreatedAtDesc(String creatorEmail);
+    
+    List<Post> findAllByCreatorUsernameOrderByCreatedAtDesc(String username);
 }
 

@@ -2,7 +2,8 @@ export interface User {
   id: number;
   username: string;
   email: string;
-  imageUrl?: string | null;
+  role: string;
+  imageUrl?: string; // Optional profile image URL (for future use)
 }
 
 

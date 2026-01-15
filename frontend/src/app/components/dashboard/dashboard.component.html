@@ -12,69 +12,58 @@
       </div>
       <ng-template #genericHeader>
         <div>
-          <h2>Welcome back!</h2>
-          <p class="muted">Create your first post and see it below.</p>
-        </div>
-      </ng-template>
-      <button class="btn logout-btn" (click)="logout()">Logout</button>
-    </div>
-
-    <div class="token-section">
-      <h3>Your JWT Token (stored locally)</h3>
-      <div class="token-display">
-        {{ token }}
-      </div>
-      <p class="token-info">Automatically sent with requests via interceptor.</p>
-    </div>
-
-    <div class="post-form">
-      <div *ngIf="!showPostForm; else postFormTemplate">
-        <h3>Create a post</h3>
-        <p class="muted">Click below to write a new post.</p>
-        <button class="btn primary" (click)="openPostForm()">Create post</button>
-        <div *ngIf="formSuccess" class="alert success">{{ formSuccess }}</div>
-      </div>
-
-      <ng-template #postFormTemplate>
-        <h3>New post</h3>
-        <div *ngIf="formError" class="alert error">{{ formError }}</div>
-
-        <label>Title</label>
-        <input type="text" [(ngModel)]="postForm.title" placeholder="Post title" />
-
-        <label>Description</label>
-        <textarea [(ngModel)]="postForm.description" placeholder="Write something..." rows="4"></textarea>
-
-        <div class="post-form-actions">
-          <button class="btn primary" (click)="createPost()" [disabled]="isSubmitting">
-            {{ isSubmitting ? 'Saving...' : 'Publish' }}
-          </button>
-          <button class="btn secondary" type="button" (click)="cancelPostForm()" [disabled]="isSubmitting">
-            Cancel
-          </button>
+          <h2>Dashboard</h2>
+          <p class="muted">View all users and their posts.</p>
         </div>
       </ng-template>
     </div>
 
-    <div class="posts-section">
+    <!-- Users Section -->
+    <div class="users-section">
       <div class="section-header">
-        <h3>Latest posts</h3>
-        <span class="muted" *ngIf="isLoadingPosts">Loading...</span>
+        <h3>All Users</h3>
+        <span class="muted" *ngIf="isLoadingUsers">Loading...</span>
       </div>
 
-      <div *ngIf="!posts.length && !isLoadingPosts" class="empty-state">
-        No posts yet. Create your first one!
+      <div *ngIf="!allUsers.length && !isLoadingUsers" class="empty-state">
+        No users found.
       </div>
 
-      <div *ngFor="let post of posts" class="post-card">
-        <div class="post-meta">
-          <strong>{{ post.title }}</strong>
-          <span class="muted">by {{ post.creatorUsername }} ({{ post.creatorEmail }})</span>
-          <span class="muted">{{ post.createdAt | date:'short' }}</span>
+      <div *ngIf="allUsers.length > 0" class="users-list">
+        <div *ngFor="let user of allUsers" class="user-card">
+          <div class="user-card-header" (click)="toggleUserPosts(user.id!)">
+            <div class="user-card-info">
+              <span class="username">{{ user.username }}</span>
+              <span class="role-badge">{{ user.role || 'ROLE_USER' }}</span>
+            </div>
+            <div class="user-card-actions">
+              <span class="post-count" *ngIf="userPosts[user.id!]">
+                {{ userPosts[user.id!].length }} post(s)
+              </span>
+              <span class="expand-icon" [class.expanded]="expandedUsers[user.id!]">
+                ▼
+              </span>
+            </div>
+          </div>
+          
+          <div class="user-posts" *ngIf="expandedUsers[user.id!]">
+            <div *ngIf="isLoadingPosts[user.id!]" class="loading-posts">
+              Loading posts...
+            </div>
+            <div *ngIf="!isLoadingPosts[user.id!] && (!userPosts[user.id!] || userPosts[user.id!].length === 0)" class="empty-posts">
+              No posts yet.
+            </div>
+            <div *ngIf="!isLoadingPosts[user.id!] && userPosts[user.id!] && userPosts[user.id!].length > 0" class="posts-list">
+              <div *ngFor="let post of userPosts[user.id!]" class="post-item">
+                <div class="post-item-header">
+                  <h4 class="post-item-title">{{ post.title }}</h4>
+                  <span class="post-item-date">{{ post.createdAt | date:'short' }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-        <p class="post-body">{{ post.description }}</p>
       </div>
     </div>
   </div>
 </div>
-

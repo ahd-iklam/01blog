@@ -14,6 +14,13 @@ export class UserService {
   getCurrentUser(): Observable<User> {
     return this.http.get<User>(this.apiUrl);
   }
+
+  getAllUsers(): Observable<User[]> {
+    return this.http.get<User[]>(`${this.apiUrl}/all`);
+  }
+
+  // Get user profile by username - used for profile page
+  getUserByUsername(username: string): Observable<User> {
+    return this.http.get<User>(`${this.apiUrl}/username/${username}`);
+  }
 }
-
-

@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { PostService } from '../../services/post.service';
@@ -11,20 +10,21 @@ import { User } from '../../models/user.model';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
-  token: string | null = null;
-  posts: Post[] = [];
+  allUsers: User[] = [];
   currentUser: User | null = null;
-  postForm = { title: '', description: '' };
-  formError = '';
-  formSuccess = '';
-  isSubmitting = false;
-  isLoadingPosts = false;
-  showPostForm = false;
+  isLoadingUsers = false;
+  
+  // Expandable state for users
+  expandedUsers: { [userId: number]: boolean } = {};
+  
+  // Posts by user ID
+  userPosts: { [userId: number]: Post[] } = {};
+  isLoadingPosts: { [userId: number]: boolean } = {};
 
   constructor(
     private authService: AuthService,
@@ -37,27 +37,9 @@ export class DashboardComponent implements OnInit {
     if (!this.authService.isLoggedIn()) {
       this.router.navigate(['/login']);
     } else {
-      this.token = this.authService.getToken();
       this.loadCurrentUser();
-      this.loadPosts();
+      this.loadAllUsers();
     }
-  }
-
-  logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-
-  openPostForm(): void {
-    this.formError = '';
-    this.formSuccess = '';
-    this.showPostForm = true;
-  }
-
-  cancelPostForm(): void {
-    this.postForm = { title: '', description: '' };
-    this.formError = '';
-    this.showPostForm = false;
   }
 
   private loadCurrentUser(): void {
@@ -71,45 +53,42 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  createPost(): void {
-    this.formError = '';
-    this.formSuccess = '';
-
-    if (!this.postForm.title.trim() || !this.postForm.description.trim()) {
-      this.formError = 'Title and description are required';
-      return;
-    }
-
-    this.isSubmitting = true;
-    this.postService.createPost({
-      title: this.postForm.title.trim(),
-      description: this.postForm.description.trim()
-    }).subscribe({
-      next: (post) => {
-        this.isSubmitting = false;
-        this.formSuccess = 'Post created!';
-        this.postForm = { title: '', description: '' };
-        this.posts = [post, ...this.posts];
-        this.showPostForm = false;
+  private loadAllUsers(): void {
+    this.isLoadingUsers = true;
+    this.userService.getAllUsers().subscribe({
+      next: (users) => {
+        this.allUsers = users;
+        this.isLoadingUsers = false;
       },
-      error: (error) => {
-        this.isSubmitting = false;
-        this.formError = error.error?.message || error.error || 'Failed to create post';
+      error: () => {
+        this.isLoadingUsers = false;
       }
     });
   }
 
-  private loadPosts(): void {
-    this.isLoadingPosts = true;
-    this.postService.getPosts().subscribe({
+  toggleUserPosts(userId: number): void {
+    if (this.expandedUsers[userId]) {
+      // Collapse
+      this.expandedUsers[userId] = false;
+    } else {
+      // Expand and load posts if not already loaded
+      this.expandedUsers[userId] = true;
+      if (!this.userPosts[userId]) {
+        this.loadUserPosts(userId);
+      }
+    }
+  }
+
+  private loadUserPosts(userId: number): void {
+    this.isLoadingPosts[userId] = true;
+    this.postService.getPostsByUserId(userId).subscribe({
       next: (posts) => {
-        this.posts = posts;
-        this.isLoadingPosts = false;
+        this.userPosts[userId] = posts;
+        this.isLoadingPosts[userId] = false;
       },
       error: () => {
-        this.isLoadingPosts = false;
+        this.isLoadingPosts[userId] = false;
       }
     });
   }
 }
-

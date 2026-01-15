@@ -21,3 +21,5 @@ public class LoginRequest {
         this.password = password;
     }
 }
+
+// mvn spring-boot:run -X

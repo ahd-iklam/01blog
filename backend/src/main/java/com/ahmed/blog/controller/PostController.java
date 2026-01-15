@@ -29,7 +29,21 @@ public class PostController {
     @GetMapping
     public ResponseEntity<List<PostResponse>> getMyPosts(Authentication authentication) {
         String email = authentication.getName();
-        return ResponseEntity.ok(postService.getPostsForUser(email));
+        return ResponseEntity.ok(postService.getAllPostsWithReaction(email));
+    }
+
+    @GetMapping("/user/{username}")
+    public ResponseEntity<List<PostResponse>> getPostsByUsername(Authentication authentication,
+                                                                  @PathVariable String username) {
+        String email = authentication.getName();
+        return ResponseEntity.ok(postService.getPostsByUsername(username, email));
+    }
+
+    @GetMapping("/user-id/{userId}")
+    public ResponseEntity<List<PostResponse>> getPostsByUserId(Authentication authentication,
+                                                                @PathVariable Long userId) {
+        String email = authentication.getName();
+        return ResponseEntity.ok(postService.getPostsByUserId(userId, email));
     }
 }
 
